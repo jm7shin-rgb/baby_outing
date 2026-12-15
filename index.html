@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>아기랑 나들이 지도</title>
-<meta name="claude:search" content="0~36개월 아기부터 36개월이 지난 유아까지 함께 갈 만한 인천, 서울, 경기 나들이 장소를 사진과 함께 모은 안내 페이지. 지역, 실외·실내, 공원·테마파크·관광 명소·수목원·박물관·도서관·아울렛·키즈카페·카페 같은 분류와 월령으로 걸러 보고, 36개월 미만 베이비카페와 대형 키즈카페는 육아 앱 후기 수와 인기 순위 링크를 달았으며, 영아 전용 공간이 있는 곳이나 36개월부터 권하는 곳만 따로 볼 수 있으며 네이버 지도로 바로 넘어간다. 밝은 하늘색 바탕에 둥근 한글 제목과 사진 카드 목록으로 된 영유아 가족 외출 가이드, 아이랑 갈만한 곳 추천 목록.">
+<meta name="claude:search" content="0~36개월 아기부터 36개월이 지난 유아까지 함께 갈 만한 인천, 서울, 경기 나들이 장소를 사진과 함께 모은 안내 페이지. 지역, 실외·실내, 공원·테마파크·관광 명소·수목원·박물관·도서관·아울렛·키즈카페·카페 같은 분류와 월령으로 걸러 보고, 36개월 미만 베이비카페와 대형 키즈카페는 육아 앱 후기 수와 인기 순위 링크를 달았으며, 영아 전용 공간이 있는 곳이나 36개월부터 권하는 곳만 따로 볼 수 있고, 이름·동네·수유실 같은 키워드로 검색할 수 있으며 네이버 지도로 바로 넘어간다. 밝은 하늘색 바탕에 둥근 한글 제목과 사진 카드 목록으로 된 영유아 가족 외출 가이드, 아이랑 갈만한 곳 추천 목록.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#eef5f8">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -89,6 +89,19 @@ h1 span{box-shadow:inset 0 -0.38em 0 var(--sun)}
 .ftoggle:hover .fact{background:var(--ink);color:var(--bg)}
 #fpanel{margin-top:10px}
 #fpanel[hidden]{display:none}
+/* 검색창: 필터를 접어도 늘 보이고, 휴대폰에서 확대되지 않게 16px */
+.fsearch{position:relative;margin-top:10px}
+.fsearch input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:9px 44px 9px 40px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);-webkit-appearance:none;appearance:none}
+.fsearch input::placeholder{color:var(--muted)}
+.fsearch input:focus{outline:2px solid var(--ink);outline-offset:1px}
+.fsearch input::-webkit-search-cancel-button{display:none}
+.fsearch .sico{position:absolute;left:14px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--muted);pointer-events:none}
+.sclear{position:absolute;right:6px;top:50%;width:32px;height:32px;margin-top:-16px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.sclear:hover{background:var(--bg);color:var(--ink)}
+.sclear[hidden]{display:none}
+mark.hl{background:var(--sun);background:color-mix(in srgb,var(--sun) 60%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.empty p{margin:0}
+.empty .chip{margin-top:14px}
 
 main{padding:8px 0 60px}
 .region{margin-top:40px}
@@ -184,6 +197,11 @@ footer h2{font-family:var(--body);font-weight:700;font-size:13px;color:var(--ink
       </button>
       <span class="count" id="count" aria-live="polite"></span>
     </div>
+    <div class="fsearch" role="search">
+      <svg class="sico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <input type="search" id="q" placeholder="이름·동네·키워드로 찾기" aria-label="장소 검색 (이름, 동네, 수유실·무료 같은 키워드)" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="sclear" id="sclear" aria-label="검색어 지우기" hidden>×</button>
+    </div>
     <div id="fpanel">
     <div class="frow">
       <div class="fgroup" id="f-region"><span class="flabel">지역</span></div>
@@ -205,7 +223,7 @@ footer h2{font-family:var(--body);font-weight:700;font-size:13px;color:var(--ink
     <p>관광 명소는 궁능유적본부, 시·군 관광 안내, 각 시설 누리집 같은 공식 안내를 먼저 보고, 유모차 동선과 수유실처럼 공식 안내에 없는 내용은 육아 커뮤니티 후기로 채웠습니다. 카드 아래 ↗ 링크가 공식 안내입니다. 분수, 해수욕장, 물놀이장, 겨울 빛 축제처럼 계절에 따라 열고 닫는 곳은 팁에 기간을 적었어요.</p>
     <p>2026년 12월 15일에 수목원, 과학관, 도서관, 복합몰, 철도박물관, 카페를 더 찾아 29곳을 보탰습니다. 도서관은 영유아 자료실이나 놀이 공간이 공식 안내로 확인된 곳을 골랐어요. 국립한글박물관(2028년까지 휴관), 원마운트 스노우파크(운영 불확실), 시몬스 테라스(크리스마스 행사가 12월 27일에 끝남)처럼 지금 가기 어렵거나 아기가 즐길 거리가 적은 곳은 넣지 않았습니다.</p>
     <p>키즈카페와 베이비카페는 육아 장소 앱 맘맘의 후기 수와 '돌 전 아기 인기' 순위, 육아 매체 소개를 기준으로 골랐습니다. 네이버·카카오 지도 별점은 확인하지 못해 넣지 않았어요. 카드 아래 ★ 링크를 누르면 실제 후기를 볼 수 있고, 후기 수와 순위는 2026년 12월 15일에 본 값입니다. 베이비카페는 요금, 예약 방식, 휴무일 안내가 서로 엇갈리는 곳이 많으니 전화나 네이버 예약 화면으로 꼭 확인하세요.</p>
-    <p>사진은 위키미디어 공용과 플리커에 자유 이용 허가(CC BY, CC BY-SA, CC0, 퍼블릭 도메인)로 올라온 것을 내려받아 가로 16:10으로 잘라 썼고, 사진마다 저작자와 이용 허가를 적었습니다(누르면 원본 쪽으로 갑니다). 촬영 시점이 오래된 사진은 지금 모습과 다를 수 있고, 자유 이용 사진을 찾지 못한 곳은 사진 검색 링크를 대신 넣었습니다.</p>
+    <p>사진은 위키미디어 공용, 플리커, 한국저작권위원회 공유마당에 자유 이용 허가(CC BY, CC BY-SA, CC0, 퍼블릭 도메인, 공공누리 1유형)로 올라온 것을 내려받아 가로 16:10으로 잘라 썼고, 사진마다 저작자와 이용 허가를 적었습니다(누르면 원본 쪽으로 갑니다). 촬영 시점이 오래된 사진은 지금 모습과 다를 수 있고, 자유 이용 사진을 찾지 못한 곳은 사진 검색 링크를 대신 넣었습니다. 카페와 키즈카페는 가게 사진을 자유 이용으로 올린 곳이 거의 없어 대부분 검색 링크로 두었고, 장소 자체 사진이 없을 때는 바로 옆 풍경 사진을 쓰고 설명에 그렇게 적었어요.</p>
     <p>2026년 12월 14~15일에 웹 검색으로 확인한 내용입니다. 공식 안내와 함께 육아 커뮤니티 후기도 참고했으니, 요금, 운영 시간, 휴관일, 예약 방식, 무료 입장 기준은 출발 전에 각 장소의 공식 안내로 다시 확인하세요.</p>
     <p>인천은 2026년 7월 행정구역 개편 뒤의 구 이름(제물포구, 영종구, 서해구)으로 적었습니다. 강화도는 인천 강화군입니다. 월령 표시는 그 시기 아이가 즐길 거리가 있는지에 대한 대략적인 기준입니다.</p>
     <h2>참고한 자료</h2>
@@ -263,6 +281,8 @@ footer h2{font-family:var(--body);font-weight:700;font-size:13px;color:var(--ink
       <li><a href="https://www.yugacrew.com/crewletter/songdo-kids-places" target="_blank" rel="noopener">육아크루 송도 편</a></li>
       <li><a href="https://www.yugacrew.com/crewletter/pyeongtaek-baby-friendly-places" target="_blank" rel="noopener">육아크루 평택 편</a></li>
       <li><a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">위키미디어 공용 (사진)</a></li>
+      <li><a href="https://gongu.copyright.or.kr/" target="_blank" rel="noopener">공유마당 (사진)</a></li>
+      <li><a href="https://openverse.org/" target="_blank" rel="noopener">Openverse (플리커 사진 검색)</a></li>
     </ul>
   </div>
 </footer>
@@ -537,14 +557,37 @@ const PH = {
 "전곡선사박물관":["n22", "Aspere", "CC0", "https://commons.wikimedia.org/wiki/File:250207_%EC%A0%84%EA%B3%A1%EC%84%A0%EC%82%AC%EB%B0%95%EB%AC%BC%EA%B4%80_30.jpg", "전시실"],
 "스타필드 고양":["n23", "Choikwangmo25", "CC0", "https://commons.wikimedia.org/wiki/File:2025-09-17_14.32.54_%EC%8A%A4%ED%83%80%ED%95%84%EB%93%9C_%EA%B3%A0%EC%96%91.jpg", ""],
 "국립수목원 (광릉숲)":["n31", "Pulpitara", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:%EA%B5%AD%EB%A6%BD%EC%88%98%EB%AA%A9%EC%9B%90_%EC%A0%84%EB%82%98%EB%AC%B4%EC%88%B2_(Needle_Fir_forest_in_the_Korea_National_Arboretum)_01.jpg", "전나무숲"],
-"물향기수목원":["n32", "웨제", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:20251101_%EC%98%A4%EC%82%B0_%EC%9B%A8%EC%A0%9C_12.jpg", "온실"]
+"물향기수목원":["n32", "웨제", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:20251101_%EC%98%A4%EC%82%B0_%EC%9B%A8%EC%A0%9C_12.jpg", "온실"],
+"영종 씨사이드파크":["p01", "Park Heungmoon", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:A_Quiet_Beach_(55059226).jpeg", "공원 근처 영종도 바닷가"],
+"청라호수공원":["p02", "김상범", "CC BY", "https://gongu.copyright.or.kr/gongu/wrt/wrt/view.do?wrtSn=11043093&menuNo=200023", "거북선 놀이터 (2014년)"],
+"안성팜랜드":["p15", "박종진", "CC BY", "https://gongu.copyright.or.kr/gongu/wrt/wrt/view.do?wrtSn=11129877&menuNo=200023", "안개 낀 아침 들판"],
+"을왕리해수욕장":["p70", "유주영", "CC BY", "https://gongu.copyright.or.kr/gongu/wrt/wrt/view.do?wrtSn=13303751&menuNo=200023", ""],
+"송도 G타워 전망대":["p71", "김순식", "CC BY", "https://gongu.copyright.or.kr/gongu/wrt/wrt/view.do?wrtSn=11162541&menuNo=200023", "G타워 건물"],
+"쁘띠프랑스 · 이탈리아마을":["p72", "陳 中昇", "CC BY-SA 2.0", "https://commons.wikimedia.org/w/index.php?curid=60564709", ""],
+"서울창포원":["p74", "셀수스협동조합", "CC BY", "https://gongu.copyright.or.kr/gongu/wrt/wrt/view.do?wrtSn=13193840&menuNo=200023", "붓꽃 조형물"],
+"후탄":["p40", "Sadopaul", "CC BY 4.0", "https://commons.wikimedia.org/w/index.php?curid=158800691", "근처 오남호수공원 (겨울)"]
 };
 
 const REGIONS=["인천","서울","경기"], IOS=["실외","실내"];
 const CATS={실외:["공원","테마파크","관광 명소","동물·농장","수목원·정원"],실내:["관광 명소","박물관·체험관","도서관","공공 놀이공간","아울렛·복합몰","아쿠아리움","실내 테마파크","키즈카페","카페"]};
 const AGES=["0~12개월","12~24개월","24~36개월","36개월 이상"];
 const HASH={incheon:"인천",seoul:"서울",gyeonggi:"경기"};
-const state={region:"전체",io:"전체",age:-1,cat:"전체",baby:false,big:false};
+const state={region:"전체",io:"전체",age:-1,cat:"전체",baby:false,big:false,q:""};
+// 검색: 띄어쓰기와 가운뎃점을 무시하고, 여러 낱말은 모두 들어 있는 곳만 고른다
+const norm=s=>String(s).toLowerCase().replace(/[\s·・,.()\[\]'"~\-]/g,"");
+P.forEach(p=>{p.hay=norm([p.name,p.region,p.area,p.io,p.cat,p.desc,p.tip,p.tags.join(" "),p.baby,p.q].join(" "));});
+const terms=()=>state.q.trim().split(/\s+/).map(norm).filter(Boolean);
+const found=(p,t)=>t.every(w=>p.hay.includes(w));
+// 카드 글에서 검색어를 형광펜처럼 칠한다 (수유실 "있음/없음"을 바로 보게)
+let HL=null;
+function fill(e,s){
+  if(!HL){e.append(s);return e;}
+  let i=0;
+  for(const m of s.matchAll(HL)){if(m.index>i)e.append(s.slice(i,m.index));e.appendChild(el("mark","hl",m[0]));i=m.index+m[0].length;}
+  if(i<s.length)e.append(s.slice(i));
+  return e;
+}
+const txt=(tag,cls,s)=>fill(el(tag,cls),s);
 let lastKey="";
 const $=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
@@ -586,18 +629,18 @@ function card(p){
   const body=el("div","cbody");
   if(p.baby||p.big){const l=el("div","labels"); if(p.baby)l.appendChild(el("span","baby",p.baby)); if(p.big)l.appendChild(el("span","big","36개월부터 추천")); body.appendChild(l);}
   const top=el("div","ctop"), left=el("div");
-  left.append(el("h5",null,p.name),el("div","area",p.region+" · "+p.area));
+  left.append(txt("h5",null,p.name),txt("div","area",p.region+" · "+p.area));
   top.append(left,el("span","badge",p.cat));
-  const tip=el("p","tip"); tip.append(el("b",null,"팁"),document.createTextNode(p.tip));
+  const tip=el("p","tip"); tip.append(el("b",null,"팁")); fill(tip,p.tip);
   const ages=el("div","ages"); ages.setAttribute("aria-label","알맞은 월령");
   AGES.forEach((a,i)=>{const s=el("span",p.ages[i]==="1"?"on":"",i<3?a.replace("개월",""):"36+");s.title=a+(p.ages[i]==="1"?" 추천":i<3?" 아직 이름":" 전용 아님");ages.appendChild(s);});
-  const tags=el("ul","tags"); p.tags.forEach(t=>tags.appendChild(el("li",null,t)));
+  const tags=el("ul","tags"); p.tags.forEach(t=>tags.appendChild(txt("li",null,t)));
   const foot=el("div","cfoot");
   const map=el("a","map","지도에서 보기");
   map.href="https://map.naver.com/p/search/"+encodeURIComponent(p.q.replace(/\s*\(.*\)/,""));
   map.target="_blank"; map.rel="noopener";
   foot.append(ages,map);
-  body.append(top,el("p","desc",p.desc),tip,tags);
+  body.append(top,txt("p","desc",p.desc),tip,tags);
   if(p.src){const sp=el("p","rev"+(p.src[2]?" info":"")),sa=el("a",null,p.src[0]);sa.href=p.src[1];sa.target="_blank";sa.rel="noopener";sp.appendChild(sa);body.appendChild(sp);}
   body.appendChild(foot);
   c.append(fig,body);
@@ -622,16 +665,34 @@ function render(){
   gb.appendChild(tg);
   if(lastKey){const f=[...document.querySelectorAll(".chip")].find(b=>b.dataset.k===lastKey);if(f)f.focus({preventScroll:true});lastKey="";}
 
-  const hit=P.filter(p=>(state.region==="전체"||p.region===state.region)&&(state.io==="전체"||p.io===state.io)&&(state.cat==="전체"||p.cat===state.cat)&&(state.age<0||p.ages[state.age]==="1")&&(!state.baby||p.baby)&&(!state.big||p.big));
+  const t=terms();
+  HL=t.length?new RegExp(t.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"gi"):null;
+  const hit=P.filter(p=>(state.region==="전체"||p.region===state.region)&&(state.io==="전체"||p.io===state.io)&&(state.cat==="전체"||p.cat===state.cat)&&(state.age<0||p.ages[state.age]==="1")&&(!state.baby||p.baby)&&(!state.big||p.big)&&found(p,t));
   const cnt=$("count"); cnt.textContent="";
   cnt.append(el("b",null,"장소 "+hit.length+"곳"),el("span","cx"," · 영아 전용 공간 "+hit.filter(p=>p.baby).length+"곳 · 36개월부터 "+hit.filter(p=>p.big).length+"곳"));
   const sum=[state.region,state.io,state.cat].filter(v=>v!=="전체");
   if(state.age>=0)sum.push(AGES[state.age]);
   if(state.baby)sum.push("영아 전용");
   if(state.big)sum.push("36개월부터");
+  const fcount=sum.length;
+  if(t.length)sum.unshift("“"+state.q.trim()+"”");
   $("fsum").textContent=sum.length?sum.join(" · "):"전체 보기";
   const list=$("list"); list.textContent="";
-  if(!hit.length){list.appendChild(el("p","empty","조건에 맞는 장소가 없습니다. 분류나 월령, 띠 조건을 하나 풀어 보세요."));return;}
+  if(!hit.length){
+    const all=t.length?P.filter(p=>found(p,t)).length:0;
+    const box=el("div","empty");
+    if(t.length&&fcount&&all){
+      box.appendChild(el("p",null,"고른 필터 안에는 “"+state.q.trim()+"”에 맞는 곳이 없습니다. 필터를 풀면 "+all+"곳이 있어요."));
+      const b=el("button","chip","필터 풀고 전체에서 찾기"); b.type="button";
+      b.addEventListener("click",()=>{Object.assign(state,{region:"전체",io:"전체",age:-1,cat:"전체",baby:false,big:false});try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}render();});
+      box.appendChild(b);
+    }else if(t.length){
+      box.appendChild(el("p",null,"“"+state.q.trim()+"”에 맞는 장소가 없습니다. 낱말을 줄이거나 다른 말로 찾아보세요."));
+    }else{
+      box.appendChild(el("p",null,"조건에 맞는 장소가 없습니다. 분류나 월령, 띠 조건을 하나 풀어 보세요."));
+    }
+    list.appendChild(box);return;
+  }
   REGIONS.forEach(r=>{
     const inR=hit.filter(p=>p.region===r); if(!inR.length)return;
     const sec=el("section","region"); const h=el("h2",null,r); h.appendChild(el("small",null,inR.length+"곳")); sec.appendChild(h);
@@ -662,6 +723,21 @@ function setFilters(open,save){
   try{const v=localStorage.getItem("filtersOpen");if(v!==null)open=v==="1";}catch(e){}
   setFilters(open,false);
   $("ftoggle").addEventListener("click",()=>setFilters($("fpanel").hidden,true));
+})();
+// 검색창: 입력을 잠깐 모았다가 다시 그리고, 목록이 화면 위로 지나가 있으면 목록 처음으로 올린다
+(function(){
+  const qi=$("q"), qc=$("sclear"); let tm=0;
+  const apply=()=>{
+    state.q=qi.value; qc.hidden=!qi.value; render();
+    const y=$("list").getBoundingClientRect().top+window.scrollY-$("filters").offsetHeight-8;
+    if(window.scrollY>y)window.scrollTo(0,Math.max(0,y));
+  };
+  qi.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(apply,150);});
+  qi.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){clearTimeout(tm);apply();qi.blur();}
+    if(e.key==="Escape"&&qi.value){qi.value="";clearTimeout(tm);apply();}
+  });
+  qc.addEventListener("click",()=>{qi.value="";clearTimeout(tm);apply();qi.focus();});
 })();
 function fromHash(){const r=HASH[location.hash.slice(1)];state.region=r||"전체";render();}
 window.addEventListener("hashchange",fromHash);
