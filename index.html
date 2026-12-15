@@ -75,7 +75,20 @@ h1 span{box-shadow:inset 0 -0.38em 0 var(--sun)}
 .chip.s[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);border-style:solid;color:var(--sun-ink)}
 .cats{margin-top:10px}
 .cats .chip{font-size:13px;padding:4px 12px}
-.count{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.count{margin-left:auto;flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.count b{color:var(--ink);font-weight:700}
+/* 필터 접기: 맨 위 한 줄(요약, 장소 수, 접기/펼치기)만 남기고 칩 영역을 숨긴다 */
+.fbar{display:flex;align-items:center;gap:10px}
+.ftoggle{font:inherit;display:flex;align-items:center;gap:8px;min-width:0;background:none;border:0;padding:2px 0;color:var(--ink);cursor:pointer;text-align:left}
+.ftitle{flex:none;font-weight:700;font-size:14px}
+.fsum{min-width:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filters.open .fsum{display:none}
+.fact{flex:none;font-size:12.5px;font-weight:700;border:1px solid var(--ink);border-radius:999px;padding:3px 11px;background:var(--surface)}
+.fact::after{content:" ▾"}
+.filters.open .fact::after{content:" ▴"}
+.ftoggle:hover .fact{background:var(--ink);color:var(--bg)}
+#fpanel{margin-top:10px}
+#fpanel[hidden]{display:none}
 
 main{padding:8px 0 60px}
 .region{margin-top:40px}
@@ -130,8 +143,17 @@ footer h2{font-family:var(--body);font-weight:700;font-size:13px;color:var(--ink
 .srcs a{text-underline-offset:3px}
 @media (max-width:520px){
   header{padding-top:28px}
-  .count{margin-left:0;width:100%}
+  .count .cx{display:none}
   .grid{grid-template-columns:1fr}
+  /* 펼쳤을 때도 높이를 줄인다: 칩 줄마다 한 줄로 두고 옆으로 밀어 본다 */
+  .filters{padding:8px 0}
+  .frow{gap:8px}
+  .fgroup{flex-wrap:nowrap;overflow-x:auto;width:100%;padding:2px 2px 4px;-webkit-overflow-scrolling:touch}
+  .fgroup .chip{flex:none}
+  .flabel{flex:none;min-width:2.4em}
+  #f-baby,#f-big{width:auto}
+  .cats{margin-top:8px}
+  #fpanel{max-height:62vh;overflow-y:auto}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.chip{transition:none}}
 </style>
@@ -149,17 +171,24 @@ footer h2{font-family:var(--body);font-weight:700;font-size:13px;color:var(--ink
   </ul>
 </header>
 
-<div class="filters">
+<div class="filters open" id="filters">
   <div class="wrap">
+    <div class="fbar">
+      <button type="button" class="ftoggle" id="ftoggle" aria-expanded="true" aria-controls="fpanel">
+        <span class="ftitle">필터</span><span class="fsum" id="fsum"></span><span class="fact" id="fact">접기</span>
+      </button>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div id="fpanel">
     <div class="frow">
       <div class="fgroup" id="f-region"><span class="flabel">지역</span></div>
       <div class="fgroup" id="f-io"><span class="flabel">장소</span></div>
       <div class="fgroup" id="f-age"><span class="flabel">월령</span></div>
       <div class="fgroup" id="f-baby"></div>
       <div class="fgroup" id="f-big"></div>
-      <span class="count" id="count" aria-live="polite"></span>
     </div>
     <div class="fgroup cats" id="f-cat"><span class="flabel">분류</span></div>
+    </div>
   </div>
 </div>
 
@@ -447,7 +476,13 @@ function render(){
   if(lastKey){const f=[...document.querySelectorAll(".chip")].find(b=>b.dataset.k===lastKey);if(f)f.focus({preventScroll:true});lastKey="";}
 
   const hit=P.filter(p=>(state.region==="전체"||p.region===state.region)&&(state.io==="전체"||p.io===state.io)&&(state.cat==="전체"||p.cat===state.cat)&&(state.age<0||p.ages[state.age]==="1")&&(!state.baby||p.baby)&&(!state.big||p.big));
-  $("count").textContent="장소 "+hit.length+"곳 · 영아 전용 공간 "+hit.filter(p=>p.baby).length+"곳 · 36개월부터 "+hit.filter(p=>p.big).length+"곳";
+  const cnt=$("count"); cnt.textContent="";
+  cnt.append(el("b",null,"장소 "+hit.length+"곳"),el("span","cx"," · 영아 전용 공간 "+hit.filter(p=>p.baby).length+"곳 · 36개월부터 "+hit.filter(p=>p.big).length+"곳"));
+  const sum=[state.region,state.io,state.cat].filter(v=>v!=="전체");
+  if(state.age>=0)sum.push(AGES[state.age]);
+  if(state.baby)sum.push("영아 전용");
+  if(state.big)sum.push("36개월부터");
+  $("fsum").textContent=sum.length?sum.join(" · "):"전체 보기";
   const list=$("list"); list.textContent="";
   if(!hit.length){list.appendChild(el("p","empty","조건에 맞는 장소가 없습니다. 분류나 월령, 띠 조건을 하나 풀어 보세요."));return;}
   REGIONS.forEach(r=>{
@@ -467,6 +502,20 @@ function render(){
     list.appendChild(sec);
   });
 }
+// 필터 접기/펼치기: 휴대폰 폭에서는 접힌 채로 시작하고, 직접 고른 상태는 이 브라우저에 기억해 둔다
+function setFilters(open,save){
+  $("filters").classList.toggle("open",open);
+  $("fpanel").hidden=!open;
+  $("ftoggle").setAttribute("aria-expanded",String(open));
+  $("fact").textContent=open?"접기":"펼치기";
+  if(save){try{localStorage.setItem("filtersOpen",open?"1":"0");}catch(e){}}
+}
+(function(){
+  let open=!(window.matchMedia&&window.matchMedia("(max-width:720px)").matches);
+  try{const v=localStorage.getItem("filtersOpen");if(v!==null)open=v==="1";}catch(e){}
+  setFilters(open,false);
+  $("ftoggle").addEventListener("click",()=>setFilters($("fpanel").hidden,true));
+})();
 function fromHash(){const r=HASH[location.hash.slice(1)];state.region=r||"전체";render();}
 window.addEventListener("hashchange",fromHash);
 fromHash();
