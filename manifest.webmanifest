@@ -1,0 +1,29 @@
+{
+ "name": "아기랑 나들이 지도",
+ "short_name": "나들이 지도",
+ "description": "인천·서울·경기에서 아기, 유아와 갈 만한 곳",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#eef5f8",
+ "theme_color": "#eef5f8",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

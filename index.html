@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아기랑 나들이 지도</title>
+<meta name="claude:search" content="0~36개월 아기부터 36개월이 지난 유아까지 함께 갈 만한 인천, 서울, 경기 나들이 장소를 사진과 함께 모은 안내 페이지. 지역, 실외·실내, 공원·테마파크·박물관·아울렛 같은 분류와 월령으로 걸러 보고, 영아 전용 공간이 있는 곳이나 36개월부터 권하는 곳만 따로 볼 수 있으며 네이버 지도로 바로 넘어간다. 밝은 하늘색 바탕에 둥근 한글 제목과 사진 카드 목록으로 된 영유아 가족 외출 가이드, 아이랑 갈만한 곳 추천 목록.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#eef5f8">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 위에 짧은 소개와 준비물 띠, 그 아래 붙어 다니는 필터 줄, 지역 > 실외/실내 > 분류 순서의 카드 목록 */
+:root{
+  --bg:#eef5f8;
+  --surface:#ffffff;
+  --ink:#1c2f3a;
+  --muted:#5d7180;
+  --line:#d5e2e9;
+  --sun:#ffc83d;        /* 강조, 영아 전용 표시 */
+  --sun-ink:#5a4100;
+  --out:#1f8a5c;        /* 실외 */
+  --out-soft:#dff3e8;
+  --in:#5560c8;         /* 실내 */
+  --in-soft:#e5e7fa;
+  --display:"Jua","Noto Sans KR","Malgun Gothic",sans-serif;
+  --body:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#12202a; --surface:#1b2c38; --ink:#e9f1f5; --muted:#9cb0bd; --line:#2e4352;
+    --sun:#ffcf57; --sun-ink:#3b2b00;
+    --out:#5fd19c; --out-soft:#1d3d30; --in:#a3abff; --in-soft:#2a2f5c;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#12202a; --surface:#1b2c38; --ink:#e9f1f5; --muted:#9cb0bd; --line:#2e4352;
+  --sun:#ffcf57; --sun-ink:#3b2b00;
+  --out:#5fd19c; --out-soft:#1d3d30; --in:#a3abff; --in-soft:#2a2f5c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3,h4{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;line-height:1.25}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:6px}
+
+header{padding:44px 0 24px}
+.kicker{display:inline-block;background:var(--sun);color:var(--sun-ink);font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px;letter-spacing:.02em}
+h1{font-size:clamp(34px,6vw,54px);margin-top:14px}
+h1 span{box-shadow:inset 0 -0.38em 0 var(--sun)}
+.lead{max-width:38em;color:var(--muted);margin:14px 0 0;font-size:17px}
+.lead mark{background:var(--sun);color:var(--sun-ink);padding:0 6px;border-radius:5px;font-weight:700}
+
+.prep{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:26px 0 8px;padding:0;list-style:none}
+.prep li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--muted)}
+.prep b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.frow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.fgroup{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flabel{font-size:12px;font-weight:700;color:var(--muted);margin-right:2px}
+.chip{font:inherit;font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 14px;border-radius:999px;transition:background .15s,border-color .15s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.o[aria-pressed="true"]{background:var(--out);border-color:var(--out);color:var(--surface)}
+.chip.i[aria-pressed="true"]{background:var(--in);border-color:var(--in);color:var(--surface)}
+.chip.s{border-style:dashed;border-color:var(--sun-ink)}
+.chip.s[aria-pressed="true"]{background:var(--sun);border-color:var(--sun);border-style:solid;color:var(--sun-ink)}
+.cats{margin-top:10px}
+.cats .chip{font-size:13px;padding:4px 12px}
+.count{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+main{padding:8px 0 60px}
+.region{margin-top:40px}
+.region>h2{font-size:34px;display:flex;align-items:baseline;gap:12px}
+.region>h2 small{font-family:var(--body);font-size:14px;color:var(--muted);font-weight:500}
+.io{margin-top:22px}
+.io>h3{font-size:22px;display:flex;align-items:center;gap:10px}
+.io>h3::before{content:"";width:14px;height:14px;flex:none}
+.io.o>h3{color:var(--out)} .io.o>h3::before{background:var(--out);border-radius:50%}
+.io.i>h3{color:var(--in)}  .io.i>h3::before{background:var(--in);border-radius:3px}
+.cat{margin-top:16px}
+.cat>h4{font-family:var(--body);font-weight:700;font-size:14px;color:var(--muted);padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:12px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.cbody{padding:14px 18px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.ph{margin:0;position:relative;aspect-ratio:16/10;background:var(--bg)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph figcaption{position:absolute;right:0;bottom:0;max-width:100%;background:rgba(0,0,0,.58);color:#fff;font-size:10.5px;line-height:1.5;padding:2px 9px;border-top-left-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph figcaption a{color:#fff;text-decoration:none}
+.ph figcaption a:hover{text-decoration:underline}
+.ph.none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--muted)}
+.card.o .ph.none{background:var(--out-soft)} .card.i .ph.none{background:var(--in-soft)}
+.ph.none span{font-family:var(--display);font-size:22px;color:var(--ink)}
+.ph.none a{font-weight:700;text-underline-offset:3px}
+.labels{display:flex;flex-wrap:wrap;gap:6px}
+.big{background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:8px}
+.card.o{border-top:5px solid var(--out)} .card.i{border-top:5px solid var(--in)}
+.baby{background:var(--sun);color:var(--sun-ink);font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:8px}
+.ctop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card h5{font-family:var(--display);font-weight:400;font-size:21px;margin:0;line-height:1.3}
+.area{font-size:13px;color:var(--muted);margin-top:2px}
+.badge{flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.card.o .badge{background:var(--out-soft);color:var(--out)}
+.card.i .badge{background:var(--in-soft);color:var(--in)}
+.desc{margin:0;font-size:14.5px}
+.tip{margin:0;font-size:13.5px;background:var(--bg);border-radius:10px;padding:9px 12px;color:var(--ink)}
+.tip b{color:var(--sun-ink);background:var(--sun);border-radius:5px;padding:0 6px;margin-right:6px;font-size:12px}
+.cfoot{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding-top:4px}
+.ages{display:flex;gap:4px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.ages span{padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);opacity:.55;text-decoration:line-through}
+.ages span.on{opacity:1;text-decoration:none;color:var(--ink);border-color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--muted);padding:0;margin:0;list-style:none}
+.tags li::before{content:"#"}
+.map{font-size:13px;font-weight:700;text-decoration:none;border-bottom:2px solid var(--sun);padding-bottom:1px;white-space:nowrap}
+.map:hover{background:var(--sun);color:var(--sun-ink)}
+.empty{margin-top:40px;padding:28px;text-align:center;background:var(--surface);border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;color:var(--muted)}
+footer p{max-width:62em;margin:0 0 6px}
+footer h2{font-family:var(--body);font-weight:700;font-size:13px;color:var(--ink);margin:16px 0 6px}
+.srcs{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;padding:0;margin:0}
+.srcs a{text-underline-offset:3px}
+@media (max-width:520px){
+  header{padding-top:28px}
+  .count{margin-left:0;width:100%}
+  .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.chip{transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <span class="kicker">0~36개월 · 36개월 이상 · 인천 / 서울 / 경기</span>
+  <h1><span>아기랑 나들이 지도</span></h1>
+  <p class="lead">18개월 걸음마 아기와 다니기 좋은 곳에, 36개월이 지나면 더 재미있어지는 곳을 더해 지역별, 실외·실내별로 골랐습니다. 36개월 미만 아기만 들어가는 전용 공간이 있는 곳은 <mark>노란 띠</mark>로, 36개월부터 권하는 곳은 짙은 띠로 표시했어요.</p>
+  <ul class="prep">
+    <li><b>무료 입장 증빙 챙기기</b>36개월 미만 무료인 곳은 등본, 건강보험증, 아기수첩처럼 생년월일이 적힌 서류를 확인합니다.</li>
+    <li><b>낮잠 전 오전에 움직이기</b>아기 컨디션은 오전 10~11시가 가장 좋습니다. 낮잠 시간인 오후 1~2시는 이동 시간으로 쓰세요.</li>
+    <li><b>아기도 예약 인원에 넣기</b>어린이박물관과 공공 놀이공간은 대부분 회차 예약제이고, 36개월 미만 아기도 인원에 포함합니다.</li>
+    <li><b>한 곳에서 한 구역만</b>넓은 공원과 동물원은 욕심내지 말고 한 구역만 천천히 도는 편이 좋습니다.</li>
+  </ul>
+</header>
+
+<div class="filters">
+  <div class="wrap">
+    <div class="frow">
+      <div class="fgroup" id="f-region"><span class="flabel">지역</span></div>
+      <div class="fgroup" id="f-io"><span class="flabel">장소</span></div>
+      <div class="fgroup" id="f-age"><span class="flabel">월령</span></div>
+      <div class="fgroup" id="f-baby"></div>
+      <div class="fgroup" id="f-big"></div>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="fgroup cats" id="f-cat"><span class="flabel">분류</span></div>
+  </div>
+</div>
+
+<main class="wrap" id="list"></main>
+
+<footer>
+  <div class="wrap">
+    <p>사진은 위키미디어 공용과 플리커에 자유 이용 허가(CC BY, CC BY-SA, CC0, 퍼블릭 도메인)로 올라온 것을 내려받아 가로 16:10으로 잘라 썼고, 사진마다 저작자와 이용 허가를 적었습니다(누르면 원본 쪽으로 갑니다). 촬영 시점이 오래된 사진은 지금 모습과 다를 수 있고, 자유 이용 사진을 찾지 못한 곳은 사진 검색 링크를 대신 넣었습니다.</p>
+    <p>2026년 12월 14일에 웹 검색으로 확인한 내용입니다. 공식 안내와 함께 육아 커뮤니티 후기도 참고했으니, 요금, 운영 시간, 휴관일, 예약 방식, 무료 입장 기준은 출발 전에 각 장소의 공식 안내로 다시 확인하세요.</p>
+    <p>인천은 2026년 7월 행정구역 개편 뒤의 구 이름(제물포구, 영종구, 서해구)으로 적었습니다. 강화도는 인천 강화군입니다. 월령 표시는 그 시기 아이가 즐길 거리가 있는지에 대한 대략적인 기준입니다.</p>
+    <h2>참고한 자료</h2>
+    <ul class="srcs">
+      <li><a href="https://www.incheon.go.kr/earlychild/EC040102" target="_blank" rel="noopener">인천시 아이사랑꿈터 안내</a></li>
+      <li><a href="https://www.incheon.go.kr/IC010701" target="_blank" rel="noopener">인천시 행정체제 개편</a></li>
+      <li><a href="https://www.museum.go.kr/CHILD/contents/C0102000000.do" target="_blank" rel="noopener">국립중앙박물관 어린이박물관</a></li>
+      <li><a href="https://mediahub.seoul.go.kr/archives/2016748" target="_blank" rel="noopener">서울시 0세부터 즐기는 실내 놀이공간</a></li>
+      <li><a href="https://mediahub.seoul.go.kr/archives/2016719" target="_blank" rel="noopener">서울시 영아 전용 서울형 키즈카페</a></li>
+      <li><a href="https://mediahub.seoul.go.kr/archives/2017178" target="_blank" rel="noopener">서울시 용산어린이정원 자유 입장</a></li>
+      <li><a href="https://www.suwon.go.kr/web/iwarbor/index.do" target="_blank" rel="noopener">수원시 일월수목원</a></li>
+      <li><a href="https://www.yugacrew.com/crewletter/incheon-baby-friendly-places" target="_blank" rel="noopener">육아크루 인천 편</a></li>
+      <li><a href="https://www.yugacrew.com/crewletter/baby-friendly-places-seoul" target="_blank" rel="noopener">육아크루 서울 편</a></li>
+      <li><a href="https://www.yugacrew.com/crewletter/yongin-baby-friendly-places" target="_blank" rel="noopener">육아크루 용인 편</a></li>
+      <li><a href="https://www.yugacrew.com/crewletter/goyang-baby-friendly-places" target="_blank" rel="noopener">육아크루 고양 편</a></li>
+      <li><a href="https://www.yugacrew.com/crewletter/family-outlet-guide" target="_blank" rel="noopener">육아크루 아울렛 편</a></li>
+      <li><a href="https://www.yugacrew.com/crewletter/kidzania-seoul-kids-review" target="_blank" rel="noopener">육아크루 키자니아 편</a></li>
+      <li><a href="https://www.yugacrew.com/crewletter/kids-luge-ride" target="_blank" rel="noopener">육아크루 루지 편</a></li>
+      <li><a href="https://www.yugacrew.com/crewletter/gwacheon-children-art-museum" target="_blank" rel="noopener">육아크루 과천 어린이미술관 편</a></li>
+      <li><a href="https://www.incheon.go.kr/park/park010301" target="_blank" rel="noopener">인천시 소래습지생태공원</a></li>
+      <li><a href="https://mediahub.seoul.go.kr/archives/2018712" target="_blank" rel="noopener">서울시 어린이박물관 8곳</a></li>
+      <li><a href="https://gm.go.kr/cv/gc/CVGC_14000.jsp" target="_blank" rel="noopener">광명동굴 이용 안내</a></li>
+      <li><a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">위키미디어 공용 (사진)</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+// [지역, 실외/실내, 분류, 이름, 위치, 설명, 팁, 월령(0-12,12-24,24-36,36+ / 세 자리면 36+는 추천으로 봄), 태그, 영아 전용 공간 표시, 지도 검색어]
+const P = [
+// ── 인천 실외
+["인천","실외","공원","송도 센트럴파크","연수구 송도동","바닷물 수로를 따라 평탄한 산책로와 넓은 잔디밭이 이어지는 도심 공원입니다. 사슴 방사장과 토끼섬이 있어 아기가 동물을 가까이에서 볼 수 있어요.","공원 안 국립세계문자박물관에 36개월 미만 전용 놀이터가 있습니다. 산책하다 춥거나 비가 오면 들어가세요.","111",["무료","유모차 편함","동물"]],
+["인천","실외","공원","인천대공원","남동구 장수동","넓은 잔디와 호수, 수목원, 무료 어린이동물원이 한곳에 있습니다. 어린이동물원에는 토끼, 기니피그, 미어캣, 사막여우처럼 순한 동물이 많아요.","어린이동물원은 10시~17시에 열고 월요일에 쉽니다. 공원이 넓으니 유모차를 꼭 가져가세요.","111",["무료 입장","유모차 편함","동물"]],
+["인천","실외","공원","세계평화의숲","영종구 (공항신도시)","숲 놀이터와 둘레길이 있는 공원입니다. 걸음마 아기부터 놀기 좋고 봄에는 벚꽃길이 예쁩니다.","그늘과 매점이 많지 않습니다. 물과 간식, 모자를 챙겨 가세요. 쉬는 날 없이 엽니다.","111",["무료","숲 놀이터","연중 개방"]],
+["인천","실외","공원","영종 씨사이드파크","영종구 (영종하늘도시 해안)","바다를 끼고 길게 이어진 해안 공원입니다. 어린이 놀이시설과 레일바이크가 있고 여름에는 물놀이장을 엽니다.","바닷바람이 셉니다. 바람막이와 담요를 챙기세요. 레일바이크는 민간 운영이라 영아 탑승 기준을 미리 확인하세요.","111",["무료","바다","유모차 편함"],"","씨사이드파크"],
+["인천","실외","공원","청라호수공원","서해구 청라동","호수 둘레로 평탄한 길이 나 있고 놀이터와 음악분수가 있습니다. 붐비지 않아 느긋하게 걷기 좋습니다.","호수 한 바퀴는 길어요. 놀이터가 있는 구역 한 곳을 정해서 머무는 편이 낫습니다.","111",["무료","유모차 편함"]],
+["인천","실외","동물·농장","늘솔길공원 양떼목장","남동구 논현동","도심 공원 안에 있는 작은 양떼목장입니다. 울타리 너머로 양을 가까이 볼 수 있고 입장료와 주차비가 없습니다.","비가 오면 양을 볼 수 없습니다. 관람은 오전 9시 30분부터 오후 5시 무렵까지예요. 옆 편백숲 무장애 길도 함께 걸어 보세요.","111",["무료","동물","짧은 코스"]],
+["인천","실외","수목원·정원","부평 인천나비공원","부평구 청천동","나비 생태관과 작은 정원이 있는 무료 생태공원입니다. 규모가 작아서 아기 걸음으로 돌아보기 알맞습니다.","언덕 쪽은 경사가 있습니다. 생태관 위주로 짧게 보세요. 월요일 휴관 여부를 확인하고 가세요.","011",["무료","짧은 코스"],"","인천나비공원"],
+["인천","실외","테마파크","월미도 (월미테마파크·월미공원)","제물포구 북성동","바닷가 산책로 옆에 작은 놀이공원이 모여 있습니다. 입장은 무료이고 놀이기구마다 따로 결제합니다.","대부분 키 제한이 있어 18개월은 회전목마처럼 보호자와 타는 것 위주예요. 국립인천해양박물관이 바로 옆입니다.","011",["바다","놀이기구"],"","월미테마파크"],
+["인천","실외","공원","소래습지생태공원","남동구 논현동","옛 염전 터에 갈대밭과 빨간 풍차 세 대가 서 있는 생태공원입니다. 갯벌 체험장과 무료 생태전시관이 있어 게와 새를 찾아보기 좋아요.","전시관은 10시부터 열고 월요일에 쉽니다. 그늘이 적고 길이 길어 걷는 힘이 붙은 36개월 이후에 잘 맞아요. 주차는 유료입니다.","0011",["무료","갯벌","풍차"]],
+["인천","실외","테마파크","옥토끼우주센터","강화군 불은면","우주선 모형과 우주 체험 기구, 움직이는 공룡이 있는 야외 숲, 사계절 썰매장이 한곳에 있는 강화도의 테마파크입니다.","평일 10시~17시 30분, 주말 9시 30분~19시에 열고 쉬는 날이 없습니다. 24개월 미만은 무료(증빙 필요)이고 요금표는 누리집에서 확인하세요.","0011",["우주","공룡","연중무휴"]],
+["인천","실외","테마파크","강화 루지 (강화씨사이드리조트)","강화군 길상면","케이블카를 타고 올라가 바다를 보며 썰매 카트로 내려오는 체험 시설입니다. 혼자 타기 어려운 아이는 보호자와 함께 탑니다.","동반 탑승은 48개월 이상, 키 85cm 이상부터라는 안내가 많습니다. 기준이 출처마다 조금씩 다르니 가기 전에 확인하세요. 주말엔 대기가 길어요.","0001",["48개월부터","케이블카","바다 전망"],"","강화씨사이드리조트"],
+// ── 인천 실내
+["인천","실내","박물관·체험관","국립세계문자박물관","연수구 송도동 (센트럴파크 안)","센트럴파크 안에 있는 무료 국립박물관입니다. 36개월 미만만 들어가는 '아장아장 놀이터'가 따로 있어 걸음마 아기가 마음 편히 놉니다.","화~일 10시~18시에 엽니다. 1층 안내데스크에서 24개월 이하용 유모차를 빌려 주고 수유실도 있어요.","111",["무료","유모차 대여","수유실"],"아장아장 놀이터 · 36개월 미만 전용"],
+["인천","실내","박물관·체험관","국립인천해양박물관","제물포구 북성동 (월미도)","2024년 12월에 문을 연 바다 주제 국립박물관입니다. 관람은 무료이고 어린이박물관은 40분 회차제로 운영합니다.","어린이박물관은 온라인 예약이 필수이고 36개월 미만 아기도 인원에 넣어야 합니다. 월요일에 쉬고 1층에 수유실이 있어요.","011",["무료","예약 필수","수유실"]],
+["인천","실내","박물관·체험관","국립생물자원관","서해구 경서동","우리나라 동물과 식물 표본을 넓은 전시실에서 보는 국립 전시관입니다. 관람료와 주차비가 없고 예약 없이 들어갑니다.","2층 유아휴게실에 수유실과 기저귀 교환대가 있습니다. 월요일에 쉬고, 검암역에서 무료 셔틀버스가 다닙니다.","111",["무료","예약 불필요","수유실"]],
+["인천","실내","박물관·체험관","인천어린이박물관","미추홀구 문학동 (문학경기장 안)","만지고 조작하며 노는 체험형 어린이 박물관입니다. 12개월 아기부터 놀 수 있게 연령대별 체험 구역이 나뉘어 있습니다.","12개월 미만은 무료, 그 이상은 유료입니다. 월요일에 쉬니 화~일 10시~18시 사이에 가세요.","011",["체험","12개월부터"]],
+["인천","실내","박물관·체험관","인천공항 제2여객터미널 홍보전망대","영종구 (인천공항 2터미널 5층)","계류장의 비행기를 통유리 너머로 볼 수 있는 전망 공간입니다. 탑승권 없이 들어가는 일반구역에 있고 아침 7시부터 저녁 8시까지 엽니다.","비행기를 좋아하는 아기라면 한참 머뭅니다. 터미널 안에 유아휴게실과 식당이 있어 날씨가 나쁜 날에 좋아요. 주차비는 따로 듭니다.","111",["비행기","연중무휴","날씨 무관"],"","인천공항 제2여객터미널 전망대"],
+["인천","실내","공공 놀이공간","인천 아이사랑꿈터","인천 전역 60여 곳 (동네 지점)","인천시가 운영하는 영유아 전용 실내 놀이 공간입니다. 취학 전 아이와 보호자가 함께 이용하고 가정당 2시간에 1,000원입니다.","화~토 하루 세 타임(10시, 13시 30분, 16시)으로 운영합니다. 꿈터 누리집(kkumteo.or.kr)에서 14일 전부터 예약하세요. 인천 밖 거주자는 요금이 2배예요.","111",["공공","예약제","2시간 1,000원"],"","아이사랑꿈터"],
+["인천","실내","아울렛·복합몰","현대프리미엄아울렛 송도점","연수구 송도동","지하철 테크노파크역과 이어진 도심형 아울렛입니다. 실내 동선이 길어 날씨와 상관없이 다니기 좋아요.","유모차 대여와 수유실 위치는 입구 안내도에서 확인하세요. 주말 점심 무렵 식당가는 많이 붐빕니다.","111",["유모차 대여","수유실","주차"]],
+["인천","실내","아울렛·복합몰","인스파이어 리조트","영종구 (인천공항 옆)","천장 전체가 화면인 미디어아트 거리 '오로라'를 무료로 볼 수 있는 복합 리조트입니다. 머리 위로 고래가 헤엄치는 영상이 유명합니다.","고래 영상은 매시 정각에 시작합니다. 통로가 넓어 유모차로 다니기 편해요. 주차는 유료라 이용 금액별 할인을 확인하세요.","111",["무료 관람","유모차 편함"],"","인스파이어 엔터테인먼트 리조트"],
+["인천","실내","실내 테마파크","파라다이스시티 원더박스","영종구 (파라다이스시티)","밤의 유원지를 주제로 꾸민 실내 테마파크입니다. 36개월 이하는 무료로 입장하고 11시부터 19시까지 연중 운영합니다.","18개월은 회전목마처럼 보호자와 타는 기구 위주예요. 나이 확인 서류(등본, 건강보험증, 여권)를 챙기세요. 수유실이 있습니다.","011",["36개월 이하 무료","놀이기구","수유실"],"","원더박스"],
+["인천","실내","박물관·체험관","인천어린이과학관","계양구 방축동","몸으로 만지고 움직이며 과학 원리를 익히는 어린이 전문 과학관입니다. 유아 전시관 '무지개마을'은 만 3~6세에 맞춰져 있어 36개월이 지나면 제대로 즐길 수 있어요.","회차별 온라인 사전 예약제이고 월요일에 쉽니다. 보호자와 함께 오는 만 6세 이하는 무료라는 안내가 있으니 예약할 때 요금을 확인하세요.","0001",["예약제","과학 체험","월요일 휴관"]],
+["인천","실내","박물관·체험관","BMW 드라이빙 센터","영종구 운서동","자동차 전시장을 무료로 둘러보고 트랙을 달리는 차를 구경할 수 있는 복합 문화 공간입니다. 어린이 과학 교육 시설 '주니어 캠퍼스'도 있어요.","전시 관람과 주차는 무료라고 안내되어 있습니다. 주니어 캠퍼스 프로그램은 대상 나이와 예약 방법을 누리집에서 확인하세요.","0011",["자동차","무료 관람","주차"]],
+// ── 서울 실외
+["서울","실외","공원","서울숲","성동구 성수동","꽃사슴 방사장과 넓은 잔디밭, 숲속 놀이터, 유아숲 체험장이 있는 공원입니다. 곤충식물원과 나비정원은 실내라서 추울 때 들르기 좋아요.","수유실은 방문자센터와 커뮤니티센터에 있습니다. 주말엔 주차가 어려우니 지하철(서울숲역)이나 오전 일찍을 권해요.","111",["무료","동물","수유실"]],
+["서울","실외","공원","서울어린이대공원","광진구 능동","입장료 없이 동물원을 볼 수 있는 큰 공원입니다. 유료 놀이동산과 서울상상나라, 2시간 회차제 팔각당 키즈카페도 안에 있습니다.","동물원은 10시~17시에 엽니다. 식물원은 공사로 2027년 하반기까지 쉬어요. 정문에서 동물원까지 꽤 걸으니 유모차를 가져가세요.","111",["무료 입장","동물","수유실"]],
+["서울","실외","공원","용산어린이정원","용산구 용산동 (신용산역 근처)","옛 미군 기지 터를 개방한 넓은 잔디 정원입니다. 2025년 말부터 예약 없이 바로 들어갈 수 있게 바뀌었어요.","주출입구 옆 종합안내센터에서 유모차를 무료로 빌려 줍니다. 신용산역 1번 출구에서 걸어서 5분 정도예요.","111",["무료","예약 불필요","유모차 대여"]],
+["서울","실외","공원","올림픽공원","송파구 방이동","탁 트인 잔디 언덕과 평탄한 산책로가 넓게 이어집니다. 마음껏 걷고 뛰게 두기 좋은 곳이에요.","북2문 근처 서울백제어린이박물관에 36개월 미만 전용 서울형 키즈카페가 있습니다. 가까운 출입구와 주차장을 미리 정하세요.","111",["무료","유모차 편함","잔디"]],
+["서울","실외","공원","북서울꿈의숲","강북구 번동","사슴 방사장과 큰 잔디광장이 있는 공원입니다. 공원 안에 서울형 키즈카페도 있어 날씨가 나쁘면 실내로 옮길 수 있습니다.","전망대 쪽은 경사가 있습니다. 잔디광장과 사슴 방사장 주변만 돌아도 충분해요.","111",["무료","동물","잔디"]],
+["서울","실외","공원","한강공원 (여의도·뚝섬)","영등포구 여의도동 · 광진구 자양동","넓은 잔디밭이 걸음마 연습하기 좋습니다. 뚝섬한강공원 자벌레 2층에는 한강이 내다보이는 서울형 키즈카페가 있어요.","자전거가 많이 다닙니다. 자전거길 근처에서는 아기 손을 꼭 잡아 주세요. 키즈카페는 예약제입니다.","111",["무료","잔디","키즈카페 연계"],"","여의도한강공원"],
+["서울","실외","공원","월드컵공원 유아숲체험원","마포구 상암동","모래놀이장과 밧줄 놀이대처럼 자연물로 꾸민 숲 놀이터입니다. 옆 평화의공원에는 모험 놀이터도 있습니다.","모래놀이 뒤 갈아입힐 여벌 옷을 챙기세요. 서울에는 이런 유아숲체험원이 70곳 넘게 있어 집 근처에서도 찾을 수 있어요.","011",["무료","모래놀이","숲"]],
+["서울","실외","수목원·정원","서울식물원","강서구 마곡동","열린숲과 호수원 산책로는 언제나 무료이고, 대형 온실과 주제정원은 유료입니다. 온실 안은 겨울에도 따뜻해서 사계절 갈 수 있어요.","온실은 덥고 습하니 겉옷을 벗기 쉬운 옷차림으로 가세요. 유모차 대여와 수유실이 있고 온실은 월요일에 쉽니다.","111",["겨울에도 좋음","유모차 대여","수유실"]],
+// ── 서울 실내
+["서울","실내","박물관·체험관","서울상상나라","광진구 능동 (어린이대공원 안)","놀이로 배우는 체험형 어린이 박물관입니다. 예전 아기놀이터를 36개월 미만 전용 공간으로 새로 꾸몄고, 36개월 미만은 무료로 입장합니다.","월령 확인용 등본, 건강보험증, 아기수첩 중 하나를 챙기세요. 표 한 장으로 다시 들어올 수 있고 월요일에 쉽니다.","111",["36개월 미만 무료","재입장 가능","월요일 휴관"],"영아 전용 놀이 공간 · 36개월 미만"],
+["서울","실내","박물관·체험관","국립중앙박물관 어린이박물관","용산구 용산동6가","만지고 맞춰 보는 체험 위주의 무료 어린이박물관입니다. 전시는 5~9세에 맞춰져 있지만 36개월 이하를 위한 '데굴데굴놀이터'가 따로 있습니다.","온라인 예약이 필수이고 36개월 미만 아기도 예약 인원에 넣어야 합니다. 바로 옆 용산가족공원에 모래놀이터가 있어요.","111",["무료","예약 필수"],"데굴데굴놀이터 · 36개월 이하"],
+["서울","실내","공공 놀이공간","서울형 키즈카페 한성백제박물관점","송파구 방이동 (올림픽공원 북2문)","36개월 미만 영아와 그 가족만 들어가는 영아 특화 공공 키즈카페입니다. 서울백제어린이박물관 안에 있고 2026년 시범 운영을 거쳐 정식으로 문을 열었습니다.","사전 예약제입니다. 함께 오는 형제자매는 만 5세까지 입장할 수 있어요. 요금과 회차는 서울시 공공서비스예약에서 확인하세요.","1110",["공공","예약제"],"시설 전체 · 36개월 미만 영아 가족 전용","서울백제어린이박물관"],
+["서울","실내","공공 놀이공간","서울형 키즈카페 (동네 지점)","서울 각 자치구","서울시가 운영하는 공공 실내 놀이터입니다. 회차별 정원제라 붐비지 않고 요금은 지점에 따라 2,000~5,000원 선입니다.","지점마다 이용 나이가 다릅니다. 영아 전용인 관악구 은천동점이나 영아놀이터를 둔 강서구 서울키즈플라자 같은 곳을 고르세요. 서울시민과 서울 소재 직장인이 대상이에요.","111",["공공","예약제","저렴"],"","서울형 키즈카페"],
+["서울","실내","실내 테마파크","롯데월드 어드벤처","송파구 잠실동","날씨와 상관없이 즐기는 실내 놀이공원입니다. 36개월 미만은 무료로 입장하고 퍼레이드와 회전목마를 아기도 좋아합니다.","키즈토리아 같은 유아 놀이시설은 12~36개월 미만이면 베이비 이용권을 따로 사야 합니다. 12개월 미만은 놀이시설도 무료예요.","011",["36개월 미만 무료","놀이기구","증빙 필요"]],
+["서울","실내","아쿠아리움","코엑스 아쿠아리움","강남구 삼성동","코엑스몰 안에 있어 식사와 쇼핑을 함께 해결할 수 있습니다. 인어 수중 공연은 돌 무렵 아기도 집중해서 봅니다.","36개월 미만은 등본이나 여권처럼 생년월일이 적힌 서류를 보여 주면 무료입니다. 수유실과 기저귀 교환대가 있어요.","111",["36개월 미만 무료","수유실"]],
+["서울","실내","아쿠아리움","롯데월드 아쿠아리움","송파구 신천동 (롯데월드몰)","벨루가와 긴 수중 터널이 유명한 아쿠아리움입니다. 36개월 미만은 보호자와 함께 오면 한 명까지 무료로 들어갑니다.","증빙 서류가 꼭 필요합니다. 유모차 대여는 안내가 엇갈리니 내 유모차를 가져가는 편이 안전해요.","111",["36개월 미만 무료","증빙 필요"]],
+["서울","실내","아울렛·복합몰","더현대 서울","영등포구 여의도동","5층에 자연광이 드는 실내 정원 '사운즈 포레스트'가 있는 백화점입니다. 통로가 넓어 유모차로 다니기 편합니다.","주말엔 매우 붐빕니다. 평일 오전을 권해요. 유모차 대여와 유아휴게실 위치는 층별 안내에서 확인하세요.","111",["유모차 대여","수유실","실내 정원"]],
+["서울","실내","박물관·체험관","국립어린이과학관","종로구 와룡동 (창경궁 옆)","어린이만을 위한 국립 과학관입니다. 감각놀이터, 상상놀이터처럼 몸으로 노는 전시가 많고 천체투영관도 있어요.","온라인 사전 예약제이고 9시 30분~17시 30분에 엽니다. 월요일에 쉬어요. 관람료와 회차는 누리집에서 확인하세요.","0011",["예약제","과학 체험","월요일 휴관"]],
+["서울","실내","박물관·체험관","국립항공박물관","강서구 공항동 (김포공항 옆)","실물 비행기가 천장에 매달린 무료 박물관입니다. 유아용 '어린이 공항 체험'은 48개월부터 미취학 아이만 들어가는 놀이형 체험장이에요.","전시는 무료, 체험은 예약제이고 일부는 유료입니다. 체험마다 나이와 키 제한이 다르니 예약 전에 확인하세요. 월요일에 쉽니다.","0011",["무료 전시","비행기","체험 예약"]],
+["서울","실내","박물관·체험관","전쟁기념관 어린이박물관","용산구 용산동1가","나라를 지킨 이야기를 놀이와 체험으로 풀어낸 무료 어린이박물관입니다. 본관 야외에는 실물 비행기와 탱크가 전시되어 있어요.","회차당 50분 관람이고 누리집 예약이 기본입니다. 안에는 유모차를 가지고 들어가기 어렵고 월요일에 쉬어요.","0011",["무료","예약제","야외 전시"]],
+["서울","실내","박물관·체험관","국립민속박물관 어린이박물관","종로구 세종로 (경복궁 안)","옛이야기와 전통 생활을 놀이로 체험하는 무료 어린이박물관입니다. 전시는 5~9세에 맞춰져 있어요.","온라인 예약만 받고 현장 발권은 없습니다. 예약 회차가 시작된 뒤 정해진 시간 안에 들어가지 않으면 자동 취소되니 시간을 지키세요.","0001",["무료","예약 필수","경복궁 연계"]],
+["서울","실내","실내 테마파크","키자니아 서울","송파구 잠실동 (롯데월드 옆)","소방관, 요리사, 승무원 같은 직업을 아이 크기로 만든 도시에서 직접 해 보는 직업 체험 테마파크입니다.","직업 체험은 36개월부터 할 수 있어요. 36개월 미만은 입장은 무료지만 체험은 못 합니다. 반일권과 종일권 요금은 누리집에서 확인하세요.","0001",["직업 체험","36개월부터","예매 권장"]],
+// ── 경기 실외
+["경기","실외","테마파크","에버랜드","용인시 처인구 포곡읍","판다월드와 사파리, 유아용 놀이기구가 있는 국내 최대 테마파크입니다. 36개월 미만은 무료로 입장합니다.","생년월일을 확인할 서류가 없으면 유아 요금을 내야 합니다. 경사가 많아 유모차가 꼭 필요하고, 동물 구역 위주로 반나절만 잡으세요.","011",["36개월 미만 무료","동물","증빙 필요"]],
+["경기","실외","테마파크","서울랜드","과천시 막계동","규모가 아담해서 아기와 돌기 부담이 적은 놀이공원입니다. 36개월 미만은 증빙 서류를 내면 무료로 입장합니다.","정문 안 오른편에서 유모차를 유료로 빌려 줍니다(36개월 미만 또는 15kg 이하). 놀이기구마다 키와 나이 제한이 달라요.","011",["36개월 미만 무료","놀이기구","유모차 대여"]],
+["경기","실외","테마파크","한국민속촌","용인시 기흥구 보라동","초가와 기와집 사이 흙길을 걸으며 전통 공연을 구경하는 야외 민속 마을입니다. 36개월 미만은 무료이고 쉬는 날 없이 엽니다.","유모차는 상가마을에서 빌리고 수유실은 장터와 놀이마을 근처 두 곳에 있어요. 킥보드와 세발자전거는 들고 갈 수 없습니다.","011",["36개월 미만 무료","유모차 대여","수유실"]],
+["경기","실외","동물·농장","서울대공원 동물원","과천시 막계동","국내에서 가장 큰 동물원입니다. 코끼리열차를 타는 것만으로도 아기에게는 큰 즐거움이에요.","넓고 언덕이 많습니다. 어린이동물원이나 입구 쪽 한 구역만 보고 오는 걸 권합니다.","111",["동물","유모차 대여"]],
+["경기","실외","동물·농장","렛츠런파크 서울 포니랜드","과천시 주암동","경마공원 안에 있는 조랑말 공원입니다. 작은 말을 가까이에서 보고 넓은 잔디에서 놀 수 있고 예약 없이 들어갑니다.","경마가 없는 날은 무료, 경마일에도 미성년자는 무료예요. 수~일요일에 열고 임시 휴무가 있으니 운영일을 확인하세요.","111",["무료","동물","예약 불필요"],"","포니랜드"],
+["경기","실외","동물·농장","안성팜랜드","안성시 공도읍","넓은 초원에서 양, 염소, 소에게 먹이를 주고 가까이에서 볼 수 있는 체험 목장입니다. 아이들이 뛰어놀 야외 놀이터도 있어요.","그늘이 적습니다. 모자와 물을 챙기고, 먹이 주기는 손 씻는 곳 위치를 먼저 확인하세요.","011",["동물","체험","초원"]],
+["경기","실외","공원","일산호수공원","고양시 일산동구","호수 둘레가 모두 평지라 유모차 산책에 알맞습니다. 쉬는 날 없이 열고 놀이터도 있어요.","자전거길과 보행로가 나뉘어 있습니다. 걸음마 아기는 보행로 안쪽 잔디에서 놀게 하세요. 아쿠아플라넷 일산이 가깝습니다.","111",["무료","유모차 편함"]],
+["경기","실외","공원","광교호수공원","수원시 영통구","호수를 따라 데크길과 잔디가 잘 정돈된 공원입니다. 주변에 식당과 쇼핑 시설이 가까워 편합니다.","바로 옆 갤러리아 백화점에 아쿠아플라넷 광교가 있어 실내 일정과 묶기 좋습니다. 놀이터와 잔디가 있는 한쪽만 정해서 가세요.","111",["무료","유모차 편함"]],
+["경기","실외","공원","의왕 레솔레파크 (왕송호수)","의왕시 월암동","호수를 한 바퀴 도는 호수열차와 레일바이크가 있는 공원입니다. 기차를 좋아하는 아기에게 잘 맞아요.","레일바이크에는 유모차를 실을 수 없어 아기와는 호수열차가 편합니다. 수유실은 관리사무소 1층에 있어요. 요금은 현장에서 확인하세요.","011",["기차","수유실"],"","의왕레일바이크"],
+["경기","실외","공원","임진각 평화누리공원","파주시 문산읍","바람개비가 가득한 넓은 잔디 언덕입니다. 차가 다니지 않아 아기를 풀어놓기 좋아요.","바람이 세고 그늘이 없습니다. 겨울엔 방한을, 여름엔 그늘막을 준비하세요.","111",["무료","잔디"]],
+["경기","실외","수목원·정원","수원 일월수목원","수원시 장안구 천천동","도심 호숫가에 있는 수목원입니다. 경사로가 잘 되어 있고 유모차를 빌려 주며, 전시온실이 있어 겨울에도 갈 만합니다.","미취학 아이는 무료라고 안내되어 있어요. 9시 30분~17시 30분에 열고 월요일에 쉽니다. 영통구 영흥수목원도 조건이 비슷합니다.","111",["유모차 대여","온실","수유실"],"","일월수목원"],
+["경기","실외","수목원·정원","화담숲","광주시 도척면","완만한 데크길로 이어진 숲 정원이라 유모차로 끝까지 오를 수 있습니다. 모노레일도 탈 수 있어요.","100% 사전 예약제이고 겨울에는 문을 닫았다가 3월 말에 다시 엽니다. 모노레일을 탈 때는 유모차를 접어야 해요.","111",["예약 필수","유모차 편함","겨울 휴장"]],
+["경기","실외","수목원·정원","아침고요수목원","가평군 상면","계절마다 꽃이 바뀌는 정원입니다. 2026년 12월 4일부터 2027년 3월 14일까지는 정원 전체에 조명을 켜는 오색별빛정원전을 엽니다.","조명은 오후 5시에 켜집니다. 유모차는 검표소에서 빌릴 수 있지만 경사와 계단이 있어 아기띠가 편해요. 방한을 단단히 하세요.","011",["겨울 야경","유모차 대여"]],
+["경기","실외","테마파크","광명동굴","광명시 가학동","옛 광산을 빛과 영상으로 꾸민 동굴 테마파크입니다. 동굴 안은 한여름에도 12~15도로 서늘합니다.","9시~18시(입장 마감 17시)에 열고 월요일에 쉽니다. 계단과 경사가 있어 스스로 걷는 아이에게 알맞고, 겉옷과 운동화를 챙기세요.","0001",["동굴","여름에 시원","월요일 휴관"]],
+["경기","실외","수목원·정원","덕평공룡수목원","이천시 마장면","숲길 곳곳에 움직이고 소리 내는 실물 크기 공룡 모형이 서 있는 수목원입니다. 공룡을 좋아하는 아이에게 인기가 많아요.","9시~18시에 열고 입장은 일찍 마감합니다. 쉬는 날 안내가 엇갈리니 확인하고 가세요. 언덕길이 있어 편한 신발이 좋습니다.","0011",["공룡","숲길"]],
+["경기","실외","수목원·정원","포천 허브아일랜드","포천시 신북면","허브 정원과 온실, 산타마을, 작은 놀이동산이 있는 테마 정원입니다. 해가 지면 정원 전체에 조명이 켜져요.","수요일에 쉽니다(공휴일은 운영). 평일과 일요일은 10시~21시, 토요일은 22시까지 열어요. 언덕이 많아 걷는 구간이 깁니다.","0011",["야경","정원","수요일 휴무"],"","허브아일랜드"],
+// ── 경기 실내
+["경기","실내","박물관·체험관","경기도어린이박물관","용인시 기흥구 상갈동","국내 대표 체험형 어린이박물관입니다. 1층에 36개월 이하 영아 놀이방 '아기둥지'와 자연놀이터가 있습니다.","12개월 미만은 무료, 그 이상은 4,000원이고 경기도민은 반값이에요. 7일 전부터 온라인 예매가 열립니다. 유모차 대여는 없고 월요일에 쉽니다.","111",["예약 권장","유아휴게실","월요일 휴관"],"아기둥지 · 36개월 이하"],
+["경기","실내","박물관·체험관","용인어린이상상의숲","용인시 처인구 삼가동 (미르스타디움 안)","책 놀이터와 미디어 숲을 무료로 이용하는 어린이 문화 공간입니다. 1층 '앙금앙금 놀이터'는 24개월 이하 아기와 보호자만 쓰는 무료 놀이터예요.","화~일 10시~17시에 열고 월요일과 공휴일에 쉽니다. 1층에 수유실 '아기쉼터'가 있어요. 미술놀이터 같은 유료 체험은 24개월부터 권합니다.","111",["무료","수유실","주차"],"앙금앙금 놀이터 · 24개월 이하"],
+["경기","실내","박물관·체험관","고양어린이박물관","고양시 덕양구 화정동","체험 전시가 층별로 나뉜 어린이박물관입니다. 2층에 36개월 이하 전용 공간 '아기산책'이 있고 36개월 미만은 무료로 입장합니다.","100% 사전 예약제로, 매달 20일 오전 10시에 다음 달 표가 열려요. 1층에서 유모차를 무료로 빌려 주고 수유실은 2층과 3층에 있습니다.","111",["36개월 미만 무료","예약 필수","유모차 대여"],"아기산책 · 36개월 이하"],
+["경기","실내","박물관·체험관","경기북부어린이박물관","동두천시 상봉암동","숲을 주제로 한 어린이박물관입니다. 1층 '바다숲 영아놀이터'는 36개월 미만만 들어가는 전용 공간이에요.","사전 예약제라 현장에서 표를 살 수 없습니다. 아기를 포함한 모든 인원을 7일 전부터 예매하세요. 요금은 안내가 엇갈리니 누리집에서 확인하세요.","111",["예약 필수","주차"],"바다숲 영아놀이터 · 36개월 미만"],
+["경기","실내","박물관·체험관","국립농업박물관","수원시 권선구 서둔동","농사와 먹거리를 주제로 한 무료 국립박물관입니다. 어린이박물관이 따로 있고 실내 전시가 넓어 날씨가 나쁜 날에 좋아요.","어린이박물관은 누리집에서 회차를 예약합니다. 월요일에 쉬고 주차는 무료예요. 수유실과 유모차 대여가 있다고 안내되어 있습니다.","011",["무료","예약 확인","주차"]],
+["경기","실내","아쿠아리움","아쿠아플라넷 일산","고양시 일산서구","수족관과 육상 동물 전시를 함께 보는 아쿠아리움입니다. 36개월 미만은 무료이고 옥상에서 양과 염소에게 먹이를 줄 수 있어요.","10시~18시에 엽니다. 일산호수공원과 가까우니 날씨가 좋으면 묶어서 다녀오세요. 증빙 서류가 필요합니다.","111",["36개월 미만 무료","동물"]],
+["경기","실내","아쿠아리움","아쿠아플라넷 광교","수원시 영통구 (갤러리아 광교)","백화점 안에 있는 아쿠아리움입니다. 36개월 미만은 무료이고 인어공주 공연을 어린 아기도 잘 봅니다.","수유실과 주차는 백화점 시설을 씁니다. 10시 30분~19시 30분에 열고 광교호수공원이 바로 옆이에요.","111",["36개월 미만 무료","수유실","공원 연계"]],
+["경기","실내","아울렛·복합몰","스타필드 하남","하남시 신장동","통로가 넓고 쉴 곳이 많은 대형 복합몰입니다. 영유아 용품 테마존과 장난감 매장 토이킹덤, 얕은 키즈풀이 있는 아쿠아필드가 모여 있어요.","유모차 대여와 유아휴게실이 있습니다. 주말 오후엔 주차 대기가 길어요. 개점 시간에 맞춰 가세요.","111",["유모차 대여","유아휴게실","주차"]],
+["경기","실내","아울렛·복합몰","스타필드 수원","수원시 장안구 정자동","키즈 전용 도서관 '별마당 키즈'가 3층에 있는 복합몰입니다. 책을 넘기며 쉬어 갈 수 있고 가까이에 수유실과 기저귀 교환대가 있어요.","유모차는 스타필드 앱으로 미리 예약해 빌릴 수 있습니다. 주말엔 주변 도로가 막히니 화서역 이용도 고려하세요.","111",["유모차 대여","수유실","키즈 도서관"]],
+["경기","실내","아울렛·복합몰","신세계 시흥 프리미엄 아울렛","시흥시 배곧신도시","1층에 어린이 놀이터와 회전목마가 나란히 있는 아울렛입니다. 층마다 수유실이 있고 전자레인지와 젖병 소독기를 갖췄어요.","유모차를 무료로 빌려 줍니다. 인천 남동구와 송도에서 가까워 인천 남부에서 가기 편합니다.","111",["유모차 무료 대여","수유실","회전목마"]],
+["경기","실내","아울렛·복합몰","롯데프리미엄아울렛 타임빌라스","의왕시 학의동","야외 놀이터와 분수 광장을 품은 아울렛입니다. 쇼핑하다가 아기를 밖에서 놀릴 수 있어요.","유모차와 36개월 이하용 푸시카를 빌려 주고 수유실이 있습니다. 백운호수 산책로가 바로 옆이에요.","111",["유모차 대여","수유실","놀이터"],"","롯데프리미엄아울렛 타임빌라스 의왕"],
+["경기","실내","아울렛·복합몰","신세계 파주 프리미엄 아울렛","파주시 탄현면","회전목마와 미니 기차가 있는 야외 거리형 아울렛입니다. 통로가 넓어 유모차로 다니기 편하고 수유실이 있어요.","미니 기차는 주말과 공휴일에 운행하고 영유아는 보호자와 함께 탑니다(12개월 이상 유료). 거리형이라 한겨울과 비 오는 날은 불편해요.","011",["회전목마","미니 기차","수유실"]],
+["경기","실내","아울렛·복합몰","현대프리미엄아울렛 김포점","김포시 고촌읍","아라뱃길 물가에 있는 아울렛입니다. 3층 옥상 정원에 회전목마가, 타워존 1층에 2~4세용 놀이터가 있어요.","주차가 무료이고 서울 서부와 인천에서 가깝습니다. 회전목마는 유료이니 운영 여부를 확인하고 가세요.","011",["회전목마","유아 놀이터","무료 주차"]],
+["경기","실내","박물관·체험관","국립과천과학관","과천시 과천동 (대공원역)","국내에서 가장 큰 과학관입니다. 미취학 아이를 위한 유아체험관이 따로 있고 야외에는 공룡과 로켓 전시, 곤충생태관이 있어요.","9시 30분~17시 30분에 열고 월요일에 쉽니다. 유아체험관은 누리집에서 회차를 예약하세요. 상설전시관 입장료가 따로 있습니다.","0011",["유아체험관","예약 권장","야외 전시"]],
+["경기","실내","박물관·체험관","국립현대미술관 과천 어린이미술관","과천시 막계동 (서울대공원 옆)","만지고 움직이며 작품을 경험하는 무료 어린이 미술관입니다. 2027년 2월 21일까지 참여형 전시 '오~감각미술관'을 엽니다.","화~일 10시~18시에 열고 월요일에 쉽니다. 개인 관람은 예약 없이 들어간다는 안내가 있어요. 야외 조각공원도 함께 걸어 보세요.","0011",["무료","미술 체험","월요일 휴관"],"","국립현대미술관 과천"],
+["경기","실내","박물관·체험관","현대어린이책미술관","성남시 분당구 백현동 (현대백화점 판교점)","그림책을 주제로 한 전시와 그림책 서가가 있는 어린이 미술관입니다. 책 읽기를 좋아하는 아이에게 잘 맞아요.","관람료는 어른과 아이 모두 6,000원이라는 안내가 많습니다. 월요일에 쉬고 운영 시간은 누리집에서 확인하세요. 백화점 주차장을 씁니다.","0011",["그림책","월요일 휴관","주차"]],
+["경기","실내","박물관·체험관","한국만화박물관","부천시 원미구 상동","옛 만화방 골목을 재현한 전시와 만화 도서관, 만화 그리기 체험이 있는 박물관입니다.","10시~18시에 열고 월요일에 쉽니다. 입장료는 5,000원, 36개월 미만은 무료라는 안내가 있어요.","0001",["만화","체험","월요일 휴관"]],
+["경기","실내","박물관·체험관","현대 모터스튜디오 고양","고양시 일산서구 대화동 (킨텍스 옆)","자동차가 만들어지는 과정을 따라가며 보는 체험 전시관입니다. 6~13세를 위한 유료 '키즈 워크숍'을 연중 운영합니다.","체험 전시와 키즈 워크숍은 누리집에서 미리 예약하세요. 월요일에 쉰다는 안내가 있습니다. 1층 차량 전시는 어린 동생도 볼 만해요.","0001",["자동차","예약제","6세부터 워크숍"],"","현대모터스튜디오 고양"],
+["경기","실내","실내 테마파크","동두천 놀자숲","동두천시 탑동동 (자연휴양림 옆)","숲속에 지은 실내외 모험 놀이 시설입니다. 그물 놀이터와 미끄럼틀, 오르기 시설이 있고 키 115cm 미만은 주니어 체험권으로 이용합니다.","10시~18시에 열고 월요일에 쉽니다. 36개월 미만은 무료예요. 운동화와 양말이 필수이고 치마와 슬리퍼는 안 됩니다.","0001",["모험 놀이","운동화 필수","월요일 휴관"],"","놀자숲"]
+].map(([region,io,cat,name,area,desc,tip,ages,tags,baby,q],id)=>({id,region,io,cat,name,area,desc,tip,ages:ages.length===3?ages+"1":ages,tags,baby:baby||"",q:q||name}))
+ .map(p=>({...p,big:p.ages.startsWith("000")}));
+// 장소 이름 → [사진 파일, 저작자, 이용 허가, 원본 쪽, 사진 설명]
+const PH = {
+"송도 센트럴파크":["i01", "Jaehyuk Lee", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Songdo_Central_Park_and_Posco_Tower_Songdo.jpg", ""],
+"인천대공원":["i02", "Narubaru7", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:%EC%9D%B8%EC%B2%9C%EB%8C%80%EA%B3%B5%EC%9B%90_%EB%86%80%EC%9D%B4%ED%84%B0_2024_02.jpg", ""],
+"세계평화의숲":["i03", "Kwonco513", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:%EC%84%B8%EA%B3%84%ED%8F%89%ED%99%94%EC%9D%98%EC%88%B2_%EB%B2%9A%EA%BD%83%EA%B8%B8.jpg", "벚꽃길"],
+"부평 인천나비공원":["i07", "Jjw", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:20260502_Sephisa_princeps_exhibited_in_Incheon_Butterflies_Park.jpg", "전시 표본"],
+"월미도 (월미테마파크·월미공원)":["i08", "Dohuskor", "Public domain", "https://commons.wikimedia.org/wiki/File:Amusementparkwolmido.JPG", ""],
+"국립세계문자박물관":["i09", "Republic of Korea (Flickr)", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:National_Museum_of_World_Writing_Systems_03.jpg", ""],
+"인천어린이박물관":["i12", "Narubaru7", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:SSG_%EB%9E%9C%EB%8D%94%EC%8A%A4_%EB%AC%B8%ED%95%99%EA%B2%BD%EA%B8%B0%EC%9E%A5_%EB%AC%B8%ED%95%99%EC%8A%A4%ED%83%80%EB%94%94%EC%9B%80_%EC%A0%84%EA%B2%BD_2024.jpg", "문학경기장 전경"],
+"인천공항 제2여객터미널 홍보전망대":["i13", "Choikwangmo25", "CC0", "https://commons.wikimedia.org/wiki/File:2025-10-14_17.20.29_Incheon_International_Airport.jpg", "제2여객터미널 내부"],
+"인스파이어 리조트":["i16", "Whoisim", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Inspire_Entertainment_Resort_Exterior.jpg", ""],
+"소래습지생태공원":["i20", "Mathew Schwartz", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Sunrise_In_The_Park_(192216089).jpeg", ""],
+"강화 루지 (강화씨사이드리조트)":["i22", "Mobius6", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Luge_at_Ganghwa_Seaside_Resort_20200718_021.jpg", ""],
+"서울숲":["s01", "Drcbrothephotographer", "CC0", "https://commons.wikimedia.org/wiki/File:Sika_Deer_-_Seoul_Forest_(3).jpg", "꽃사슴 방사장"],
+"서울어린이대공원":["s02", "Drcbrothephotographer", "CC0", "https://commons.wikimedia.org/wiki/File:A_pelican_in_Children%27s_Grand_Park.jpg", "동물원 펠리컨"],
+"올림픽공원":["s04", "nagyman", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Seoul-Olympic.Park-04.jpg", ""],
+"북서울꿈의숲":["s05", "lipot07", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:%EB%B6%81%EC%84%9C%EC%9A%B8%EA%BF%88%EC%9D%98%EC%88%B2_%EC%95%84%ED%8A%B8%EC%84%BC%ED%84%B0,_%EC%A0%84%EB%A7%9D%EB%8C%80.JPG", ""],
+"한강공원 (여의도·뚝섬)":["s06", "Striker9498", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:20250927_%EC%97%AC%EC%9D%98%EB%8F%84%ED%95%9C%EA%B0%95%EA%B3%B5%EC%9B%90.jpg", "여의도한강공원"],
+"월드컵공원 유아숲체험원":["s07", "Vanessaliam", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:World-Cup-Park.jpg", "월드컵공원 전경"],
+"서울식물원":["s08", "korea.net", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Seoul_botanic_park_05.jpg", "온실"],
+"서울상상나라":["s09", "KSH1015", "CC0", "https://commons.wikimedia.org/wiki/File:%EC%84%9C%EC%9A%B8%EC%83%81%EC%83%81%EB%82%98%EB%9D%BC.jpg", ""],
+"국립중앙박물관 어린이박물관":["s10", "Republic of Korea (Flickr)", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Children_Museum_10_(18003916714).jpg", ""],
+"서울형 키즈카페 한성백제박물관점":["s11", "Asfreeas", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Seoul_Baekje_Museum_front_side2.jpg", "한성백제박물관"],
+"롯데월드 어드벤처":["s13", "kallerna", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Lotte_World_morning_view_8.jpg", "매직아일랜드"],
+"코엑스 아쿠아리움":["s14", "Wpcpey", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:COEX_Aqurium_2016.jpg", ""],
+"롯데월드 아쿠아리움":["s15", "Handan99", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Beluga_in_Lotte_World_Aquarium.jpg", "벨루가"],
+"국립항공박물관":["s18", "KSH1015", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:%EA%B5%AD%EB%A6%BD%ED%95%AD%EA%B3%B5%EB%B0%95%EB%AC%BC%EA%B4%80.jpg", ""],
+"전쟁기념관 어린이박물관":["s20", "d. FUKA", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Korea-Seoul-War_Memorial_of_Korea-02.jpg", "전쟁기념관 야외 전시장"],
+"국립민속박물관 어린이박물관":["s21", "DtSeoul", "CC0", "https://commons.wikimedia.org/wiki/File:Children%27s_Museum_of_the_National_Folk_Museum_of_Korea_in_April_2025.jpg", ""],
+"에버랜드":["g01", "Wikiwater2020", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Everland_Magic_tree.jpg", ""],
+"서울랜드":["g02", "최광모", "CC0", "https://commons.wikimedia.org/wiki/File:2015%EB%85%84_5%EC%9B%94_5%EC%9D%BC_%EC%84%9C%EC%9A%B8%EB%9E%9C%EB%93%9C_%EC%A0%84%EA%B2%BD_DSC09925.jpg", ""],
+"한국민속촌":["g03", "AnbyG", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Korean_Folk_House2.jpg", ""],
+"서울대공원 동물원":["g04", "Holiakim", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Seoul_Grand_Park_visitors_20180420.jpg", "서울대공원"],
+"렛츠런파크 서울 포니랜드":["g05", "U2em", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Seoul_Racecourse_Starting_Barrier_2.jpg", "렛츠런파크 서울 경주로"],
+"일산호수공원":["g07", "travel oriented", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Goyang_Lake_Park.jpg", ""],
+"광교호수공원":["g08", "Jocelyndurrey", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:%EA%B4%91%EA%B5%90%ED%98%B8%EC%88%98%EA%B3%B5%EC%9B%90_(3).jpg", ""],
+"의왕 레솔레파크 (왕송호수)":["g09", "Aspere", "CC0", "https://commons.wikimedia.org/wiki/File:230814_%EC%9D%98%EC%99%95%EB%A0%88%EC%9D%BC%EB%B0%94%EC%9D%B4%ED%81%AC_%EC%A0%84%EA%B2%BD.jpg", "의왕레일바이크"],
+"임진각 평화누리공원":["g10", "한국문화관광연구원", "CC0", "https://commons.wikimedia.org/wiki/File:Imjingak_pyunghwanuri.jpg", ""],
+"수원 일월수목원":["g11", "Jpbarrass", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Inside_Irwol_Arboretum_Upstairs.jpg", "전시온실"],
+"화담숲":["g12", "Thqkrdl", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:%ED%99%94%EB%8B%B4%EC%88%B2.jpg", ""],
+"아침고요수목원":["g13", "Clément Chevallier", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Lake_in_the_Garden_of_Morning_Calm.jpg", ""],
+"용인어린이상상의숲":["g15", "Korece", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Yongin_Mireu_Stadium_food_trucks.jpg", "미르스타디움"],
+"아쿠아플라넷 일산":["g19", "Republic of Korea (Flickr)", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Hanwha_Aqua_Planet_Ilsan_03_(16151093798).jpg", ""],
+"스타필드 수원":["g22", "Lee Jeong Woo", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Starfield_Library(Suwon)_(55204581518).jpg", "별마당 도서관"],
+"롯데프리미엄아울렛 타임빌라스":["g24", "Moonhyunjin", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:%EB%B0%B1%EC%9A%B4%ED%98%B8%EC%88%9805.jpg", "바로 옆 백운호수"],
+"현대프리미엄아울렛 김포점":["g26", "pkh409", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Hyundai_premium_outlet.jpg", ""],
+"국립과천과학관":["g27", "최광모", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:2015%EB%85%84_3%EC%9B%94_29%EC%9D%BC_%EA%B5%AD%EB%A6%BD%EA%B3%BC%ED%95%99%EA%B3%BC%EC%B2%9C%EA%B4%80228.jpg", ""],
+"국립현대미술관 과천 어린이미술관":["g28", "Republic of Korea (Flickr)", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:The_More,_the_Better_(%EB%8B%A4%EB%8B%A4%EC%9D%B5%EC%84%A0(%E5%A4%9A%E5%A4%9A%E7%9B%8A%E5%96%84))_%EB%B0%B1%EB%82%A8%EC%A4%80_PAIK_Namjune(1932~2006).jpg", "과천관 '다다익선'"],
+"광명동굴":["g30", "*Youngjin", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:230902_Gwangmyeong_Cave_02.jpg", ""],
+"한국만화박물관":["g31", "hyolee2", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Korea_Manhwa_Museum.JPG", ""],
+"포천 허브아일랜드":["g35", "Jinho Jung", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Korea-Pocheon-Herb_Island-Sunflower_an_others-01.jpg", ""],
+"키자니아 서울":["s19", "GohRo", "CC BY 2.0", "https://www.flickr.com/photos/62503212@N08/8148053848", "2012년 촬영"],
+"파라다이스시티 원더박스":["i17", "lazy fri13th", "CC BY 2.0", "https://www.flickr.com/photos/73479994@N00/49115094522", "파라다이스시티 내부 통로"]
+};
+
+const REGIONS=["인천","서울","경기"], IOS=["실외","실내"];
+const CATS={실외:["공원","테마파크","동물·농장","수목원·정원"],실내:["박물관·체험관","공공 놀이공간","아울렛·복합몰","아쿠아리움","실내 테마파크"]};
+const AGES=["0~12개월","12~24개월","24~36개월","36개월 이상"];
+const HASH={incheon:"인천",seoul:"서울",gyeonggi:"경기"};
+const state={region:"전체",io:"전체",age:-1,cat:"전체",baby:false,big:false};
+let lastKey="";
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+
+function chips(box,key,options,cls){
+  [...box.querySelectorAll("button")].forEach(b=>b.remove());
+  options.forEach(([value,label])=>{
+    const b=el("button","chip"+(cls&&cls[value]?" "+cls[value]:""),label);
+    b.type="button";
+    b.dataset.k=key+":"+value;
+    b.setAttribute("aria-pressed",String(state[key]===value));
+    b.addEventListener("click",()=>{
+      state[key]=value; lastKey=b.dataset.k;
+      if(key==="io")state.cat="전체";
+      if(key==="region"){
+        const h=Object.keys(HASH).find(k=>HASH[k]===value);
+        try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search);}catch(e){}
+      }
+      render();
+    });
+    box.appendChild(b);
+  });
+}
+
+function card(p){
+  const o=p.io==="실외";
+  const c=el("article","card "+(o?"o":"i"));
+  const fig=el("figure","ph"), ph=PH[p.name];
+  if(ph){
+    const im=el("img"); im.src="img/"+ph[0]+".jpg"; im.alt=p.name+" 사진"+(ph[4]?" ("+ph[4]+")":""); im.loading="lazy"; im.width=640; im.height=400;
+    const cap=el("figcaption"), a=el("a",null,(ph[4]?ph[4]+" · ":"")+"사진 "+ph[1]+" · "+ph[2]);
+    a.href=ph[3]; a.target="_blank"; a.rel="noopener"; cap.appendChild(a); fig.append(im,cap);
+  }else{
+    fig.classList.add("none");
+    const a=el("a",null,"사진 검색해서 보기");
+    a.href="https://search.naver.com/search.naver?where=image&query="+encodeURIComponent(p.q.replace(/\s*\(.*\)/,"")); a.target="_blank"; a.rel="noopener";
+    fig.append(el("span",null,p.cat),a);
+  }
+  const body=el("div","cbody");
+  if(p.baby||p.big){const l=el("div","labels"); if(p.baby)l.appendChild(el("span","baby",p.baby)); if(p.big)l.appendChild(el("span","big","36개월부터 추천")); body.appendChild(l);}
+  const top=el("div","ctop"), left=el("div");
+  left.append(el("h5",null,p.name),el("div","area",p.region+" · "+p.area));
+  top.append(left,el("span","badge",p.cat));
+  const tip=el("p","tip"); tip.append(el("b",null,"팁"),document.createTextNode(p.tip));
+  const ages=el("div","ages"); ages.setAttribute("aria-label","알맞은 월령");
+  AGES.forEach((a,i)=>{const s=el("span",p.ages[i]==="1"?"on":"",i<3?a.replace("개월",""):"36+");s.title=a+(p.ages[i]==="1"?" 추천":i<3?" 아직 이름":" 전용 아님");ages.appendChild(s);});
+  const tags=el("ul","tags"); p.tags.forEach(t=>tags.appendChild(el("li",null,t)));
+  const foot=el("div","cfoot");
+  const map=el("a","map","지도에서 보기");
+  map.href="https://map.naver.com/p/search/"+encodeURIComponent(p.q.replace(/\s*\(.*\)/,""));
+  map.target="_blank"; map.rel="noopener";
+  foot.append(ages,map);
+  body.append(top,el("p","desc",p.desc),tip,tags,foot);
+  c.append(fig,body);
+  return c;
+}
+
+function render(){
+  chips($("f-region"),"region",[["전체","전체"],...REGIONS.map(r=>[r,r])]);
+  chips($("f-io"),"io",[["전체","전체"],["실외","실외"],["실내","실내"]],{실외:"o",실내:"i"});
+  chips($("f-age"),"age",[[-1,"전체"],...AGES.map((a,i)=>[i,a])]);
+  const catList=state.io==="전체"?[...CATS.실외,...CATS.실내]:CATS[state.io];
+  chips($("f-cat"),"cat",[["전체","전체"],...catList.map(c=>[c,c])]);
+  const bb=$("f-baby"); bb.textContent="";
+  const tb=el("button","chip s","영아 전용 공간만"); tb.type="button"; tb.dataset.k="baby:toggle";
+  tb.setAttribute("aria-pressed",String(state.baby));
+  tb.addEventListener("click",()=>{state.baby=!state.baby;lastKey="baby:toggle";render();});
+  bb.appendChild(tb);
+  const gb=$("f-big"); gb.textContent="";
+  const tg=el("button","chip","36개월부터 추천만"); tg.type="button"; tg.dataset.k="big:toggle";
+  tg.setAttribute("aria-pressed",String(state.big));
+  tg.addEventListener("click",()=>{state.big=!state.big;lastKey="big:toggle";render();});
+  gb.appendChild(tg);
+  if(lastKey){const f=[...document.querySelectorAll(".chip")].find(b=>b.dataset.k===lastKey);if(f)f.focus({preventScroll:true});lastKey="";}
+
+  const hit=P.filter(p=>(state.region==="전체"||p.region===state.region)&&(state.io==="전체"||p.io===state.io)&&(state.cat==="전체"||p.cat===state.cat)&&(state.age<0||p.ages[state.age]==="1")&&(!state.baby||p.baby)&&(!state.big||p.big));
+  $("count").textContent="장소 "+hit.length+"곳 · 영아 전용 공간 "+hit.filter(p=>p.baby).length+"곳 · 36개월부터 "+hit.filter(p=>p.big).length+"곳";
+  const list=$("list"); list.textContent="";
+  if(!hit.length){list.appendChild(el("p","empty","조건에 맞는 장소가 없습니다. 분류나 월령, 띠 조건을 하나 풀어 보세요."));return;}
+  REGIONS.forEach(r=>{
+    const inR=hit.filter(p=>p.region===r); if(!inR.length)return;
+    const sec=el("section","region"); const h=el("h2",null,r); h.appendChild(el("small",null,inR.length+"곳")); sec.appendChild(h);
+    IOS.forEach(io=>{
+      const inIo=inR.filter(p=>p.io===io); if(!inIo.length)return;
+      const s=el("div","io "+(io==="실외"?"o":"i")); s.appendChild(el("h3",null,io));
+      CATS[io].forEach(cat=>{
+        const items=inIo.filter(p=>p.cat===cat).sort((a,b)=>(b.baby?1:0)-(a.baby?1:0)); if(!items.length)return;
+        const g=el("div","cat"); g.appendChild(el("h4",null,cat));
+        const grid=el("div","grid"); items.forEach(p=>grid.appendChild(card(p)));
+        g.appendChild(grid); s.appendChild(g);
+      });
+      sec.appendChild(s);
+    });
+    list.appendChild(sec);
+  });
+}
+function fromHash(){const r=HASH[location.hash.slice(1)];state.region=r||"전체";render();}
+window.addEventListener("hashchange",fromHash);
+fromHash();
+// 홈 화면 앱으로 설치했을 때 오프라인에서도 열리게 한다 (지원하지 않는 환경에서는 조용히 넘어감)
+if("serviceWorker" in navigator&&location.protocol==="https:"){try{navigator.serviceWorker.register("sw.js").catch(()=>{});}catch(e){}}
+</script>
+</body>
+</html>
